@@ -43,7 +43,7 @@ export function UserMenu({ user }: UserMenuProps) {
         <DropdownMenuLabel className="font-normal">
           <div className="flex flex-col space-y-1">
             <p className="text-sm font-medium leading-none">
-              {user.user_metadata?.full_name || "Kullanici"}
+              {user.user_metadata?.full_name || "Kullanıcı"}
             </p>
             <p className="text-xs leading-none text-muted-foreground">
               {user.email}
@@ -52,19 +52,19 @@ export function UserMenu({ user }: UserMenuProps) {
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>
-          <Link href="/dashboard" className="cursor-pointer">
+          <Link href="/panel" className="cursor-pointer">
             <LayoutDashboard className="mr-2 h-4 w-4" />
             Kontrol Paneli
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
-          <Link href="/dashboard/profile" className="cursor-pointer">
+          <Link href="/panel/profile" className="cursor-pointer">
             <UserIcon className="mr-2 h-4 w-4" />
             Profil
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
-          <Link href="/dashboard/settings" className="cursor-pointer">
+          <Link href="/panel/settings" className="cursor-pointer">
             <Settings className="mr-2 h-4 w-4" />
             Ayarlar
           </Link>
@@ -75,7 +75,7 @@ export function UserMenu({ user }: UserMenuProps) {
             <DropdownMenuItem asChild>
               <Link href="/admin" className="cursor-pointer">
                 <Shield className="mr-2 h-4 w-4" />
-                Yonetici Paneli
+                Yönetici Paneli
               </Link>
             </DropdownMenuItem>
           </>
@@ -86,7 +86,7 @@ export function UserMenu({ user }: UserMenuProps) {
           onClick={() => signOut()}
         >
           <LogOut className="mr-2 h-4 w-4" />
-          Cikis Yap
+          Çıkış Yap
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

@@ -74,7 +74,7 @@ export function JobsList({ initialJobs, totalCount }: JobsListProps) {
 
   const handleSaveJob = useCallback(async (jobId: string) => {
     const { data: { user } } = await supabase.auth.getUser();
-    
+
     if (!user) {
       window.location.href = "/auth/login";
       return;
@@ -100,9 +100,9 @@ export function JobsList({ initialJobs, totalCount }: JobsListProps) {
         <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-muted mb-4">
           <Briefcase className="h-8 w-8 text-muted-foreground" />
         </div>
-        <h3 className="text-lg font-semibold mb-2">Is bulunamadi</h3>
+        <h3 className="text-lg font-semibold mb-2">İş bulunamadı</h3>
         <p className="text-muted-foreground">
-          Daha fazla firsat bulmak icin arama veya filtreleri degistirin.
+          Daha fazla fırsat bulmak için arama veya filtreleri değiştirin.
         </p>
       </div>
     );
@@ -111,7 +111,7 @@ export function JobsList({ initialJobs, totalCount }: JobsListProps) {
   return (
     <div className="space-y-4">
       <div className="text-sm text-muted-foreground mb-4">
-        {totalCount} isin {jobs.length} tanesi gosteriliyor
+        {totalCount} işin {jobs.length} tanesi gösteriliyor
       </div>
 
       <div className="space-y-3">
@@ -126,10 +126,10 @@ export function JobsList({ initialJobs, totalCount }: JobsListProps) {
             {isPending ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Yukleniyor...
+                Yükleniyor...
               </>
             ) : (
-              "Daha fazla is yukle"
+              "Daha fazla iş yükle"
             )}
           </Button>
         </div>

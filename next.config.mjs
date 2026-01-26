@@ -6,7 +6,8 @@ const nextConfig = {
   images: {
     unoptimized: true,
   },
- 
+
 }
 
+// Force rebuild
 export default nextConfig

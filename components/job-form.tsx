@@ -16,28 +16,21 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Loader2, X, Plus } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
 interface JobFormProps {
   job?: {
     id: string;
     title: string;
-    company_name: string;
+    company: string;
     description: string;
-    requirements: string;
-    benefits: string;
     location: string;
     location_type: string;
     employment_type: string;
-    experience_level: string;
-    salary_min: number | null;
-    salary_max: number | null;
-    salary_currency: string;
-    skills: string[];
-    application_url: string;
-    status: string;
+    category: string;
+    is_active: boolean;
+    slug?: string;
   };
   userId: string;
 }
@@ -46,21 +39,8 @@ export function JobForm({ job, userId }: JobFormProps) {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [skills, setSkills] = useState<string[]>(job?.skills || []);
-  const [skillInput, setSkillInput] = useState("");
 
   const supabase = createClient();
-
-  const addSkill = () => {
-    if (skillInput.trim() && !skills.includes(skillInput.trim())) {
-      setSkills([...skills, skillInput.trim()]);
-      setSkillInput("");
-    }
-  };
-
-  const removeSkill = (skill: string) => {
-    setSkills(skills.filter((s) => s !== skill));
-  };
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -69,23 +49,55 @@ export function JobForm({ job, userId }: JobFormProps) {
 
     const formData = new FormData(e.currentTarget);
 
+    // Generate slug from title with Turkish character normalization
+    const generateSlug = (title: string) => {
+      // Turkish character mapping
+      const turkishMap: { [key: string]: string } = {
+        'ç': 'c', 'Ç': 'C',
+        'ğ': 'g', 'Ğ': 'G',
+        'ı': 'i', 'İ': 'I',
+        'ö': 'o', 'Ö': 'O',
+        'ş': 's', 'Ş': 'S',
+        'ü': 'u', 'Ü': 'U'
+      };
+
+      // Replace Turkish characters
+      let normalized = title;
+      Object.keys(turkishMap).forEach(char => {
+        normalized = normalized.replace(new RegExp(char, 'g'), turkishMap[char]);
+      });
+
+      const base = normalized
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/(^-|-$)/g, '');
+
+      // Fallback to 'ilan' if base is empty
+      const finalBase = base || 'ilan';
+      const uniqueSuffix = Math.random().toString(36).substring(2, 8);
+      return `${finalBase}-${uniqueSuffix}`;
+    };
+
     const jobData = {
+      employer_id: userId,
       title: formData.get("title") as string,
-      company_name: formData.get("company_name") as string,
+      slug: job?.slug || generateSlug(formData.get("title") as string),
+      company: formData.get("company") as string,
       description: formData.get("description") as string,
-      requirements: formData.get("requirements") as string,
-      benefits: formData.get("benefits") as string,
       location: formData.get("location") as string,
       location_type: formData.get("location_type") as string,
       employment_type: formData.get("employment_type") as string,
-      experience_level: formData.get("experience_level") as string,
-      salary_min: formData.get("salary_min") ? Number(formData.get("salary_min")) : null,
-      salary_max: formData.get("salary_max") ? Number(formData.get("salary_max")) : null,
-      salary_currency: formData.get("salary_currency") as string || "TRY",
-      skills,
-      application_url: formData.get("application_url") as string,
-      status: formData.get("status") as string || "draft",
-      posted_by: userId,
+      category: formData.get("category") as string,
+      is_active: formData.get("is_active") === "true",
+      // Set defaults for optional fields
+      requirements: [],
+      benefits: [],
+      skills_required: [],
+      salary_min: null,
+      salary_max: null,
+      salary_currency: "TRY",
+      experience_level: "mid",
+      application_url: "",
     };
 
     try {
@@ -101,10 +113,11 @@ export function JobForm({ job, userId }: JobFormProps) {
         if (error) throw error;
       }
 
-      router.push("/dashboard/jobs");
+      router.push("/panel/isler");
       router.refresh();
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Is kaydedilemedi");
+      console.error(err);
+      setError(err instanceof Error ? err.message : "İş kaydedilemedi");
       setIsLoading(false);
     }
   }
@@ -119,91 +132,77 @@ export function JobForm({ job, userId }: JobFormProps) {
 
       <Card>
         <CardHeader>
-          <CardTitle>Temel Bilgiler</CardTitle>
-          <CardDescription>Pozisyon hakkinda temel bilgiler</CardDescription>
+          <CardTitle>İş İlanı Bilgileri</CardTitle>
+          <CardDescription>Temel bilgileri girin</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="grid gap-4 md:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor="title">Is Unvani *</Label>
-              <Input
-                id="title"
-                name="title"
-                placeholder="orn. Kidemli Makine Ogrenimi Muhendisi"
-                defaultValue={job?.title}
-                required
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="company_name">Sirket Adi *</Label>
-              <Input
-                id="company_name"
-                name="company_name"
-                placeholder="orn. OpenAI"
-                defaultValue={job?.company_name}
-                required
-              />
-            </div>
+          <div className="space-y-2">
+            <Label htmlFor="title">İş Unvanı *</Label>
+            <Input
+              id="title"
+              name="title"
+              placeholder="orn. Grafik Tasarımcı"
+              defaultValue={job?.title}
+              required
+            />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="description">Is Tanimi *</Label>
+            <Label htmlFor="company">Şirket Adı *</Label>
+            <Input
+              id="company"
+              name="company"
+              placeholder="orn. Acme Inc."
+              defaultValue={job?.company}
+              required
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="category">Kategori *</Label>
+            <Select name="category" defaultValue={job?.category || "gorsel"} required>
+              <SelectTrigger>
+                <SelectValue placeholder="Kategori seçin" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="gorsel">Görsel</SelectItem>
+                <SelectItem value="teknik">Teknik</SelectItem>
+                <SelectItem value="metin">Metin</SelectItem>
+                <SelectItem value="hesap">Hesap</SelectItem>
+                <SelectItem value="ses">Ses</SelectItem>
+                <SelectItem value="diger">Diğer</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="description">İş Tanımı *</Label>
             <Textarea
               id="description"
               name="description"
-              placeholder="Rolu, sorumlulukları ve bu firsati heyecan verici kilan seyleri tanimlayin..."
+              placeholder="İş hakkında detaylı bilgi verin..."
               rows={6}
               defaultValue={job?.description}
               required
             />
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="requirements">Gereksinimler</Label>
-            <Textarea
-              id="requirements"
-              name="requirements"
-              placeholder="Gereken nitelikleri, deneyimi ve becerileri listeleyin..."
-              rows={4}
-              defaultValue={job?.requirements}
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="benefits">Yan Haklar</Label>
-            <Textarea
-              id="benefits"
-              name="benefits"
-              placeholder="Ucret, avantajlar ve yan haklari tanimlayin..."
-              rows={4}
-              defaultValue={job?.benefits}
-            />
-          </div>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Konum ve Tur</CardTitle>
-          <CardDescription>Isin nerede ve nasil yapilacagi</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
           <div className="grid gap-4 md:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="location">Konum *</Label>
               <Input
                 id="location"
                 name="location"
-                placeholder="orn. Istanbul, Turkiye veya Dunya Geneli"
+                placeholder="orn. İstanbul, Türkiye"
                 defaultValue={job?.location}
                 required
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="location_type">Calisma Sekli *</Label>
+              <Label htmlFor="location_type">Çalışma Şekli *</Label>
               <Select name="location_type" defaultValue={job?.location_type || "remote"}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Calisma seklini secin" />
+                  <SelectValue placeholder="Çalışma şeklini seçin" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="remote">Uzaktan</SelectItem>
@@ -214,155 +213,30 @@ export function JobForm({ job, userId }: JobFormProps) {
             </div>
           </div>
 
-          <div className="grid gap-4 md:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor="employment_type">Istihdam Turu *</Label>
-              <Select name="employment_type" defaultValue={job?.employment_type || "full_time"}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Tur secin" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="full_time">Tam Zamanli</SelectItem>
-                  <SelectItem value="part_time">Yari Zamanli</SelectItem>
-                  <SelectItem value="contract">Sozlesmeli</SelectItem>
-                  <SelectItem value="internship">Staj</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="experience_level">Deneyim Seviyesi</Label>
-              <Select name="experience_level" defaultValue={job?.experience_level || "mid"}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Seviye secin" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="entry">Baslangic Seviye</SelectItem>
-                  <SelectItem value="mid">Orta Seviye</SelectItem>
-                  <SelectItem value="senior">Kidemli</SelectItem>
-                  <SelectItem value="lead">Lider/Uzman</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Ucret</CardTitle>
-          <CardDescription>Maas araligi (istege bagli ama tavsiye edilir)</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="grid gap-4 md:grid-cols-3">
-            <div className="space-y-2">
-              <Label htmlFor="salary_min">Minimum Maas</Label>
-              <Input
-                id="salary_min"
-                name="salary_min"
-                type="number"
-                placeholder="orn. 50000"
-                defaultValue={job?.salary_min || ""}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="salary_max">Maksimum Maas</Label>
-              <Input
-                id="salary_max"
-                name="salary_max"
-                type="number"
-                placeholder="orn. 80000"
-                defaultValue={job?.salary_max || ""}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="salary_currency">Para Birimi</Label>
-              <Select name="salary_currency" defaultValue={job?.salary_currency || "TRY"}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Para birimi" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="TRY">TRY</SelectItem>
-                  <SelectItem value="USD">USD</SelectItem>
-                  <SelectItem value="EUR">EUR</SelectItem>
-                  <SelectItem value="GBP">GBP</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Beceriler</CardTitle>
-          <CardDescription>Daha iyi gorunurluk icin ilgili becerileri ekleyin</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="flex gap-2">
-            <Input
-              value={skillInput}
-              onChange={(e) => setSkillInput(e.target.value)}
-              placeholder="orn. PyTorch, TensorFlow, Python"
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  addSkill();
-                }
-              }}
-            />
-            <Button type="button" onClick={addSkill} variant="secondary">
-              <Plus className="h-4 w-4" />
-            </Button>
-          </div>
-          {skills.length > 0 && (
-            <div className="flex flex-wrap gap-2">
-              {skills.map((skill) => (
-                <Badge key={skill} variant="secondary" className="gap-1">
-                  {skill}
-                  <button
-                    type="button"
-                    onClick={() => removeSkill(skill)}
-                    className="ml-1 hover:text-destructive"
-                  >
-                    <X className="h-3 w-3" />
-                  </button>
-                </Badge>
-              ))}
-            </div>
-          )}
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Basvuru Ayarlari</CardTitle>
-          <CardDescription>Adaylarin nasil basvuracagi</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="application_url">Harici Basvuru URL'si (istege bagli)</Label>
-            <Input
-              id="application_url"
-              name="application_url"
-              type="url"
-              placeholder="https://sirketiniz.com/kariyer/basvur"
-              defaultValue={job?.application_url}
-            />
-            <p className="text-xs text-muted-foreground">
-              Platformumuz uzerinden basvuru almak icin bos birakin
-            </p>
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="status">Durum</Label>
-            <Select name="status" defaultValue={job?.status || "draft"}>
+            <Label htmlFor="employment_type">İstihdam Türü *</Label>
+            <Select name="employment_type" defaultValue={job?.employment_type || "full-time"}>
               <SelectTrigger>
-                <SelectValue placeholder="Durum secin" />
+                <SelectValue placeholder="Tür seçin" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="draft">Taslak</SelectItem>
-                <SelectItem value="published">Yayinda</SelectItem>
-                <SelectItem value="closed">Kapali</SelectItem>
+                <SelectItem value="full-time">Tam Zamanlı</SelectItem>
+                <SelectItem value="part-time">Yarı Zamanlı</SelectItem>
+                <SelectItem value="contract">Sözleşmeli</SelectItem>
+                <SelectItem value="internship">Staj</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="is_active">Durum *</Label>
+            <Select name="is_active" defaultValue={job?.is_active ? "true" : "false"}>
+              <SelectTrigger>
+                <SelectValue placeholder="Durum seçin" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="false">Taslak (Pasif)</SelectItem>
+                <SelectItem value="true">Yayında (Aktif)</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -371,7 +245,7 @@ export function JobForm({ job, userId }: JobFormProps) {
 
       <div className="flex gap-4 justify-end">
         <Button type="button" variant="outline" onClick={() => router.back()}>
-          Iptal
+          İptal
         </Button>
         <Button type="submit" disabled={isLoading}>
           {isLoading ? (
@@ -380,9 +254,9 @@ export function JobForm({ job, userId }: JobFormProps) {
               Kaydediliyor...
             </>
           ) : job ? (
-            "Isi Guncelle"
+            "İşi Güncelle"
           ) : (
-            "Is Olustur"
+            "İş Oluştur"
           )}
         </Button>
       </div>

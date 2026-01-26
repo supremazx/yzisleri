@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { BrainCircuit } from "lucide-react";
+import { BrainCircuit, Briefcase, Building2, BookOpen, PlusCircle } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { UserMenu } from "./user-menu";
+import { ModeToggle } from "@/components/ui/mode-toggle";
 
 export async function Header() {
   const supabase = await createClient();
@@ -13,31 +14,39 @@ export async function Header() {
       <div className="container mx-auto flex h-16 items-center justify-between px-4">
         <Link href="/" className="flex items-center gap-2.5">
           <BrainCircuit className="h-7 w-7 text-primary" />
-          <span className="text-xl font-bold tracking-tight">YZ Kariyer</span>
+          <span className="text-xl font-bold tracking-tight">Yapayzekaisleri.dev | Bir takım işler...</span>
         </Link>
 
         <nav className="hidden md:flex items-center gap-6">
-          <Link href="/jobs" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
-            Isleri Gor
+          <Link href="/isler" className="flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-primary transition-colors">
+            <Briefcase className="h-4 w-4" />
+            YZ İşlerini Gör
           </Link>
-          <Link href="/companies" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
-            Sirketler
+          <Link href="/companies" className="flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-primary transition-colors">
+            <Building2 className="h-4 w-4" />
+            Türk YZ Girişimleri
           </Link>
-          <Link href="/resources" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
+          <Link href="/resources" className="flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-primary transition-colors">
+            <BookOpen className="h-4 w-4" />
             Kaynaklar
+          </Link>
+          <Link href={user ? "/panel/isler/create" : "/auth/login?next=/panel/isler/create"} className="flex items-center gap-2 text-sm font-medium text-primary hover:text-primary/80 transition-colors">
+            <PlusCircle className="h-4 w-4" />
+            <span className="hidden sm:inline">İlan Ver</span>
           </Link>
         </nav>
 
         <div className="flex items-center gap-3">
+          <ModeToggle />
           {user ? (
             <UserMenu user={user} />
           ) : (
             <>
               <Button variant="ghost" asChild className="text-sm">
-                <Link href="/auth/login">Giris Yap</Link>
+                <Link href="/auth/login">Giriş Yap</Link>
               </Button>
               <Button asChild className="text-sm">
-                <Link href="/auth/sign-up">Baslayin</Link>
+                <Link href="/auth/sign-up">Başlayın</Link>
               </Button>
             </>
           )}

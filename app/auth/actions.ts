@@ -40,6 +40,7 @@ export async function signIn(formData: FormData) {
 
   const email = formData.get("email") as string;
   const password = formData.get("password") as string;
+  const next = formData.get("next") as string || "/panel";
 
   const { error } = await supabase.auth.signInWithPassword({
     email,
@@ -50,7 +51,7 @@ export async function signIn(formData: FormData) {
     return { error: error.message };
   }
 
-  redirect("/dashboard");
+  redirect(next);
 }
 
 export async function signOut() {
@@ -68,7 +69,7 @@ export async function getUser() {
 export async function getUserProfile() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  
+
   if (!user) return null;
 
   const { data: profile } = await supabase

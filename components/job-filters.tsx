@@ -67,7 +67,7 @@ export function JobFilters() {
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
-            placeholder="Is, beceri veya sirket ara..."
+            placeholder="İş, beceri veya şirket ara..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="pl-9"
@@ -92,7 +92,7 @@ export function JobFilters() {
             <SelectValue placeholder="Konum" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">Tum Konumlar</SelectItem>
+            <SelectItem value="all">Tüm Konumlar</SelectItem>
             <SelectItem value="remote">Uzaktan</SelectItem>
             <SelectItem value="hybrid">Hibrit</SelectItem>
             <SelectItem value="onsite">Ofiste</SelectItem>
@@ -104,13 +104,13 @@ export function JobFilters() {
           onValueChange={(value) => handleFilterChange("employment_type", value)}
         >
           <SelectTrigger className="w-[140px] h-9">
-            <SelectValue placeholder="Is Turu" />
+            <SelectValue placeholder="İş Türü" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">Tum Turler</SelectItem>
-            <SelectItem value="full_time">Tam Zamanli</SelectItem>
-            <SelectItem value="part_time">Yari Zamanli</SelectItem>
-            <SelectItem value="contract">Sozlesmeli</SelectItem>
+            <SelectItem value="all">Tüm Türler</SelectItem>
+            <SelectItem value="full_time">Tam Zamanlı</SelectItem>
+            <SelectItem value="part_time">Yarı Zamanlı</SelectItem>
+            <SelectItem value="contract">Sözleşmeli</SelectItem>
             <SelectItem value="internship">Staj</SelectItem>
           </SelectContent>
         </Select>
@@ -123,10 +123,10 @@ export function JobFilters() {
             <SelectValue placeholder="Deneyim" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">Tum Seviyeler</SelectItem>
-            <SelectItem value="entry">Baslangic Seviye</SelectItem>
+            <SelectItem value="all">Tüm Seviyeler</SelectItem>
+            <SelectItem value="entry">Başlangıç Seviye</SelectItem>
             <SelectItem value="mid">Orta Seviye</SelectItem>
-            <SelectItem value="senior">Kidemli</SelectItem>
+            <SelectItem value="senior">Kıdemli</SelectItem>
             <SelectItem value="lead">Lider/Uzman</SelectItem>
           </SelectContent>
         </Select>

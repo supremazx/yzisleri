@@ -31,8 +31,8 @@ const statusColors = {
 
 const statusLabels = {
   draft: "Taslak",
-  published: "Yayinda",
-  closed: "Kapali",
+  published: "Yayında",
+  closed: "Kapalı",
 };
 
 export default async function AdminJobsPage() {
@@ -50,9 +50,9 @@ export default async function AdminJobsPage() {
     <div className="space-y-8">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold">Isler</h1>
+          <h1 className="text-3xl font-bold">İşler</h1>
           <p className="text-muted-foreground mt-1">
-            Tum is ilanlarini yonetin
+            Tüm iş ilanlarını yönetin
           </p>
         </div>
       </div>
@@ -62,7 +62,7 @@ export default async function AdminJobsPage() {
           <div className="flex items-center gap-4 mb-6">
             <div className="relative flex-1 max-w-sm">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input placeholder="Is ara..." className="pl-9" />
+              <Input placeholder="İş ara..." className="pl-9" />
             </div>
           </div>
 
@@ -70,12 +70,12 @@ export default async function AdminJobsPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Is</TableHead>
-                  <TableHead>Sirket</TableHead>
+                  <TableHead>İş</TableHead>
+                  <TableHead>Şirket</TableHead>
                   <TableHead>Durum</TableHead>
-                  <TableHead>Basvurular</TableHead>
+                  <TableHead>Başvurular</TableHead>
                   <TableHead>Yayinlama</TableHead>
-                  <TableHead className="text-right">Islemler</TableHead>
+                  <TableHead className="text-right">İşlemler</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -84,7 +84,7 @@ export default async function AdminJobsPage() {
                     <TableRow key={job.id}>
                       <TableCell>
                         <Link
-                          href={`/admin/jobs/${job.id}`}
+                          href={`/admin/jobs/${job.slug}`}
                           className="font-medium hover:text-primary transition-colors"
                         >
                           {job.title}
@@ -117,22 +117,22 @@ export default async function AdminJobsPage() {
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
                             <DropdownMenuItem asChild>
-                              <Link href={`/jobs/${job.id}`}>
+                              <Link href={`/isler/${job.slug}`}>
                                 <Eye className="mr-2 h-4 w-4" />
                                 Gor
                               </Link>
                             </DropdownMenuItem>
                             <DropdownMenuItem asChild>
-                              <Link href={`/admin/jobs/${job.id}/edit`}>
+                              <Link href={`/admin/jobs/${job.slug}/edit`}>
                                 <Edit className="mr-2 h-4 w-4" />
-                                Duzenle
+                                Düzenle
                               </Link>
                             </DropdownMenuItem>
                             <DropdownMenuSeparator />
                             {job.status === "draft" && (
                               <DropdownMenuItem className="text-success">
                                 <CheckCircle className="mr-2 h-4 w-4" />
-                                Yayinla
+                                Yayınla
                               </DropdownMenuItem>
                             )}
                             {job.status === "published" && (
@@ -154,7 +154,7 @@ export default async function AdminJobsPage() {
                 ) : (
                   <TableRow>
                     <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
-                      Is bulunamadi
+                      İş bulunamadı
                     </TableCell>
                   </TableRow>
                 )}

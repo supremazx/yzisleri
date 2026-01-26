@@ -10,8 +10,8 @@ export async function createClient() {
   const cookieStore = await cookies()
 
   return createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    process.env.NEXT_PUBLIC_SUPABASE_URL || "https://yztwgpypebzajsicijle.supabase.co",
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl6dHdncHlwZWJ6YWpzaWNpamxlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjkzNzE3OTMsImV4cCI6MjA4NDk0Nzc5M30.mqCsIxmqvYBU6OqiqcCYXd-J8MRLQzO1eovHWc_nVeM",
     {
       cookies: {
         getAll() {

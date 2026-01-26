@@ -17,7 +17,7 @@ export default async function AdminLayout({
 
   // Check if user is admin
   if (user.user_metadata?.role !== "admin") {
-    redirect("/dashboard");
+    redirect("/panel");
   }
 
   return (

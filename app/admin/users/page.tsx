@@ -12,15 +12,10 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Search, MoreHorizontal, Mail, UserCircle } from "lucide-react";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { Search } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { tr } from "date-fns/locale";
+import { AdminUserActions } from "@/components/admin-user-actions";
 
 const roleColors = {
   admin: "bg-destructive/10 text-destructive border-destructive/20",
@@ -42,13 +37,18 @@ export default async function AdminUsersPage() {
     .select("*")
     .order("created_at", { ascending: false });
 
+  async function deleteUser(formData: FormData) {
+    "use server";
+    // Implement delete logic here if needed, for now just a placeholder or link to Supabase dashboard
+  }
+
   return (
     <div className="space-y-8">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold">Kullanicilar</h1>
+          <h1 className="text-3xl font-bold">Kullanıcılar</h1>
           <p className="text-muted-foreground mt-1">
-            Tum kayitli kullanicilari yonetin
+            Tüm kayıtlı kullanıcıları yönetin
           </p>
         </div>
       </div>
@@ -58,7 +58,7 @@ export default async function AdminUsersPage() {
           <div className="flex items-center gap-4 mb-6">
             <div className="relative flex-1 max-w-sm">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input placeholder="Kullanici ara..." className="pl-9" />
+              <Input placeholder="Kullanıcı ara..." className="pl-9" />
             </div>
           </div>
 
@@ -66,10 +66,12 @@ export default async function AdminUsersPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Kullanici</TableHead>
+                  <TableHead>Kullanıcı</TableHead>
+                  <TableHead>E-posta</TableHead>
                   <TableHead>Rol</TableHead>
-                  <TableHead>Katilim</TableHead>
-                  <TableHead className="text-right">Islemler</TableHead>
+                  <TableHead>Katılım</TableHead>
+                  <TableHead>Durum</TableHead>
+                  <TableHead className="text-right">İşlemler</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -90,49 +92,38 @@ export default async function AdminUsersPage() {
                                 {initials}
                               </AvatarFallback>
                             </Avatar>
-                            <div>
-                              <p className="font-medium">{profile.full_name || "Bilinmeyen"}</p>
-                              <p className="text-sm text-muted-foreground">{profile.email}</p>
-                            </div>
+                            <p className="font-medium">{profile.full_name || "Bilinmeyen"}</p>
                           </div>
                         </TableCell>
+                        <TableCell>{profile.email}</TableCell>
                         <TableCell>
                           <Badge
                             variant="outline"
                             className={roleColors[profile.role as keyof typeof roleColors] || roleColors.job_seeker}
                           >
-                            {roleLabels[profile.role as keyof typeof roleLabels] || "Is Arayan"}
+                            {roleLabels[profile.role as keyof typeof roleLabels] || "İş Arayan"}
                           </Badge>
                         </TableCell>
                         <TableCell className="text-muted-foreground">
                           {formatDistanceToNow(new Date(profile.created_at), { addSuffix: true, locale: tr })}
                         </TableCell>
+                        <TableCell>
+                          {profile.is_active !== false ? (
+                            <Badge className="bg-success/10 text-success border-success/20">Aktif</Badge>
+                          ) : (
+                            <Badge variant="outline" className="bg-muted text-muted-foreground">Pasif</Badge>
+                          )}
+                        </TableCell>
                         <TableCell className="text-right">
-                          <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                              <Button variant="ghost" size="icon">
-                                <MoreHorizontal className="h-4 w-4" />
-                              </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end">
-                              <DropdownMenuItem>
-                                <UserCircle className="mr-2 h-4 w-4" />
-                                Profili Gor
-                              </DropdownMenuItem>
-                              <DropdownMenuItem>
-                                <Mail className="mr-2 h-4 w-4" />
-                                E-posta Gonder
-                              </DropdownMenuItem>
-                            </DropdownMenuContent>
-                          </DropdownMenu>
+                          <AdminUserActions profile={profile} />
                         </TableCell>
                       </TableRow>
                     );
                   })
                 ) : (
                   <TableRow>
-                    <TableCell colSpan={4} className="text-center py-8 text-muted-foreground">
-                      Kullanici bulunamadi
+                    <TableCell colSpan={5} className="text-center py-8 text-muted-foreground">
+                      Kullanıcı bulunamadı
                     </TableCell>
                   </TableRow>
                 )}

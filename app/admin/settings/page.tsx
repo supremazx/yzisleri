@@ -6,7 +6,27 @@ import { Switch } from "@/components/ui/switch";
 import { Separator } from "@/components/ui/separator";
 import { Settings, Bell, Shield, Database } from "lucide-react";
 
-export default function AdminSettingsPage() {
+import { createClient } from "@/lib/supabase/server";
+import { AdminSettingsForm } from "@/components/admin-settings-form";
+
+export default async function AdminSettingsPage() {
+  const supabase = await createClient();
+
+  // Fetch settings
+  const { data: settings } = await supabase
+    .from("site_settings")
+    .select("*")
+    .single();
+
+  // Deafult values if no record found (though SQL insert should have handled it)
+  const defaultSettings = {
+    site_name: "Yapayzekaisleri.dev | Bir takım işler...",
+    site_description: "Türkiye'nin en kapsamlı yapay zeka iş ilanları platformu.",
+    contact_email: "destek@yapayzekaisleri.dev"
+  };
+
+  const currentSettings = settings || defaultSettings;
+
   return (
     <div className="space-y-8">
       <div>
@@ -27,23 +47,8 @@ export default function AdminSettingsPage() {
               Temel platform yapilandirmasi
             </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-6">
-            <div className="space-y-2">
-              <Label htmlFor="siteName">Site Adi</Label>
-              <Input id="siteName" defaultValue="YZ Kariyer" />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="siteDescription">Site Aciklamasi</Label>
-              <Input
-                id="siteDescription"
-                defaultValue="YZ profesyonelleri icin en iyi is ilanlari platformu"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="contactEmail">Iletisim E-postasi</Label>
-              <Input id="contactEmail" type="email" placeholder="destek@yzkariyer.com" />
-            </div>
-            <Button>Degisiklikleri Kaydet</Button>
+          <CardContent>
+            <AdminSettingsForm settings={currentSettings} />
           </CardContent>
         </Card>
 

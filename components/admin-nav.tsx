@@ -10,6 +10,7 @@ import {
   LayoutDashboard,
   Briefcase,
   Users,
+  Building2,
   FileText,
   Settings,
   Shield,
@@ -21,9 +22,10 @@ interface AdminNavProps {
 
 const navItems = [
   { href: "/admin", label: "Kontrol Paneli", icon: LayoutDashboard },
-  { href: "/admin/users", label: "Kullanicilar", icon: Users },
-  { href: "/admin/jobs", label: "Isler", icon: Briefcase },
-  { href: "/admin/applications", label: "Basvurular", icon: FileText },
+  { href: "/admin/users", label: "Kullanıcılar", icon: Users },
+  { href: "/admin/companies", label: "Girişimler", icon: Building2 },
+  { href: "/admin/jobs", label: "İşler", icon: Briefcase },
+  { href: "/admin/applications", label: "Başvurular", icon: FileText },
   { href: "/admin/settings", label: "Ayarlar", icon: Settings },
 ];
 
@@ -36,10 +38,10 @@ export function AdminNav({ user }: AdminNavProps) {
         <div className="flex items-center gap-8">
           <Link href="/admin" className="flex items-center gap-2.5">
             <BrainCircuit className="h-7 w-7 text-primary" />
-            <span className="text-xl font-bold tracking-tight">YZ Kariyer</span>
+            <span className="text-xl font-bold tracking-tight">Yapayzekaisleri.dev | Bir takım işler...</span>
             <span className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-destructive/10 text-destructive text-xs font-medium">
               <Shield className="h-3 w-3" />
-              Yonetici
+              Yönetici
             </span>
           </Link>
 
@@ -70,7 +72,7 @@ export function AdminNav({ user }: AdminNavProps) {
             href="/"
             className="text-sm text-muted-foreground hover:text-foreground transition-colors"
           >
-            Siteyi Gor
+            Siteyi Gör
           </Link>
           <UserMenu user={user} />
         </div>

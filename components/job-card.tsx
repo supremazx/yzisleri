@@ -11,7 +11,8 @@ import { tr } from "date-fns/locale";
 interface Job {
   id: string;
   title: string;
-  company_name: string;
+  company: string;
+  slug: string; // Added slug
   location: string;
   location_type: "remote" | "hybrid" | "onsite";
   employment_type: "full_time" | "part_time" | "contract" | "internship";
@@ -61,6 +62,9 @@ export function JobCard({ job, onSave, showSaveButton = true }: JobCardProps) {
   const salary = formatSalary(job.salary_min, job.salary_max, job.salary_currency);
   const postedAgo = formatDistanceToNow(new Date(job.created_at), { addSuffix: true, locale: tr });
 
+  // Use slug if available, otherwise fallback to id (for backward compatibility if needed)
+  const jobLink = `/isler/${job.slug || job.id}`;
+
   return (
     <Card className="group border-border/60 hover:border-primary/30 hover:shadow-md transition-all duration-200">
       <CardContent className="p-5">
@@ -68,18 +72,18 @@ export function JobCard({ job, onSave, showSaveButton = true }: JobCardProps) {
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 mb-2">
               <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-secondary text-secondary-foreground font-semibold text-sm">
-                {job.company_name.substring(0, 2).toUpperCase()}
+                {job.company.substring(0, 2).toUpperCase()}
               </div>
               <div className="min-w-0">
-                <Link 
-                  href={`/jobs/${job.id}`}
+                <Link
+                  href={jobLink}
                   className="font-semibold text-foreground hover:text-primary transition-colors line-clamp-1"
                 >
                   {job.title}
                 </Link>
                 <div className="flex items-center gap-1 text-sm text-muted-foreground">
                   <Building2 className="h-3.5 w-3.5" />
-                  <span className="line-clamp-1">{job.company_name}</span>
+                  <span className="line-clamp-1">{job.company}</span>
                 </div>
               </div>
             </div>
