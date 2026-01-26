@@ -26,10 +26,6 @@ export async function Header() {
             <Building2 className="h-4 w-4" />
             Türk YZ Girişimleri
           </Link>
-          <Link href="/resources" className="flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-primary transition-colors">
-            <BookOpen className="h-4 w-4" />
-            Kaynaklar
-          </Link>
           <Link href={user ? "/panel/isler/create" : "/auth/login?next=/panel/isler/create"} className="flex items-center gap-2 text-sm font-medium text-primary hover:text-primary/80 transition-colors">
             <PlusCircle className="h-4 w-4" />
             <span className="hidden sm:inline">İlan Ver</span>

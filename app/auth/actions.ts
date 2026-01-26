@@ -7,20 +7,22 @@ import { headers } from "next/headers";
 export async function signUp(formData: FormData) {
   const supabase = await createClient();
   const headersList = await headers();
-  const origin = headersList.get("origin") || "";
+  const origin = headersList.get("origin") || headersList.get("referer") || (process.env.NEXT_PUBLIC_APP_URL ? new URL(process.env.NEXT_PUBLIC_APP_URL).origin : "");
 
   const email = formData.get("email") as string;
   const password = formData.get("password") as string;
   const fullName = formData.get("fullName") as string;
   const role = formData.get("role") as string || "job_seeker";
 
+  // Use NEXT_PUBLIC_SUPABASE_REDIRECT_URL if explicitly set, otherwise fallback to dynamic origin
+  const redirectTo = process.env.NEXT_PUBLIC_DEV_SUPABASE_REDIRECT_URL ||
+    (origin ? `${origin}/auth/callback` : null);
+
   const { error } = await supabase.auth.signUp({
     email,
     password,
     options: {
-      emailRedirectTo:
-        process.env.NEXT_PUBLIC_DEV_SUPABASE_REDIRECT_URL ||
-        `${origin}/auth/callback`,
+      ...(redirectTo && { emailRedirectTo: redirectTo }),
       data: {
         full_name: fullName,
         role: role,

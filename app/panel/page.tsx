@@ -199,32 +199,6 @@ export default async function DashboardPage() {
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Kaynaklar</CardTitle>
-            <CardDescription>{isEmployer ? "İşe alımınızı" : "İş aramanızı"} geliştirmek için ipuçları</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <div className="flex items-center justify-between p-3 rounded-lg bg-muted/50">
-              <div>
-                <p className="font-medium text-sm">
-                  {isEmployer ? "Harika İş İlanları Yazmak" : "YZ İçin CV Optimizasyonu"}
-                </p>
-                <p className="text-xs text-muted-foreground">5 dk okuma</p>
-              </div>
-              <ArrowRight className="h-4 w-4 text-muted-foreground" />
-            </div>
-            <div className="flex items-center justify-between p-3 rounded-lg bg-muted/50">
-              <div>
-                <p className="font-medium text-sm">
-                  {isEmployer ? "En İyi YZ Yeteneklerini Çekmek" : "YZ Rolleri İçin Mülakat İpuçları"}
-                </p>
-                <p className="text-xs text-muted-foreground">8 dk okuma</p>
-              </div>
-              <ArrowRight className="h-4 w-4 text-muted-foreground" />
-            </div>
-          </CardContent>
-        </Card>
       </div>
     </div>
   );
