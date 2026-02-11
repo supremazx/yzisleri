@@ -83,6 +83,7 @@ export default async function HomePage() {
             <nav className="flex flex-wrap justify-center gap-6 text-sm text-muted-foreground">
               <Link href="/isler" className="hover:text-foreground transition-colors">YZ İşleri</Link>
               <Link href="/companies" className="hover:text-foreground transition-colors">Türk YZ Girişimleri</Link>
+              <Link href="/yapay-zeka-servisleri" className="hover:text-foreground transition-colors">Ücretsiz YZ Servisleri</Link>
               <Link href="/about" className="hover:text-foreground transition-colors">Hakkımızda</Link>
               <Link href="/iletisim" className="hover:text-foreground transition-colors">İletişim</Link>
             </nav>

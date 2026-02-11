@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { BrainCircuit, Briefcase, Building2, BookOpen, PlusCircle } from "lucide-react";
+import { BrainCircuit, Briefcase, Building2, BookOpen, PlusCircle, Sparkles } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { UserMenu } from "./user-menu";
 import { ModeToggle } from "@/components/ui/mode-toggle";
@@ -25,6 +25,10 @@ export async function Header() {
           <Link href="/companies" className="flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-primary transition-colors">
             <Building2 className="h-4 w-4" />
             Türk YZ Girişimleri
+          </Link>
+          <Link href="/yapay-zeka-servisleri" className="flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-primary transition-colors">
+            <Sparkles className="h-4 w-4" />
+            Ücretsiz YZ Servisleri
           </Link>
           <Link href={user ? "/panel/isler/create" : "/auth/login?next=/panel/isler/create"} className="flex items-center gap-2 text-sm font-medium text-primary hover:text-primary/80 transition-colors">
             <PlusCircle className="h-4 w-4" />
